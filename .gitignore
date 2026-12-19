@@ -1,0 +1,8 @@
+server/cable-relay
+server/tests/unit
+*.o
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
