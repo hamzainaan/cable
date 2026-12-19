@@ -8,7 +8,8 @@ class ProtocolError(CableError):
 
 class RelayError(CableError):
     def __init__(self, code: int, name: str = ""):
-        super().__init__(f"relay error {code}" + (f" for {name}" if name else ""))
+        label = getattr(code, "name", code)
+        super().__init__(f"relay error {label}" + (f" for {name}" if name else ""))
         self.code = code
         self.name = name
 
