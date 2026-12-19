@@ -13,7 +13,7 @@ If your cloud provider has its own firewall, open your relay port there too
 ## Install
 
 ```bash
-git clone <this repository> cable
+git clone https://github.com/hamzainaan/cable.git
 cd cable
 sudo ./install.sh
 ```

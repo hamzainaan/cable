@@ -44,7 +44,7 @@ Names are only addresses. Fingerprints are identities. Always check fingerprints
 You need a Linux server with systemd and a domain name that points to it.
 
 ```bash
-git clone <this repository> cable
+git clone https://github.com/hamzainaan/cable.git
 cd cable
 sudo ./install.sh
 ```

@@ -239,6 +239,7 @@ EOF
     cat >"$UNIT" <<EOF
 [Unit]
 Description=cable relay
+Documentation=https://github.com/hamzainaan/cable
 After=network-online.target
 Wants=network-online.target
 

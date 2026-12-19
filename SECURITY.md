@@ -29,5 +29,6 @@
 ## Reporting a problem
 
 Please do not open a public issue for a security problem.
-Use GitHub's private vulnerability reporting on this repository instead.
+Use GitHub's private vulnerability reporting at
+https://github.com/hamzainaan/cable/security instead.
 Tell us what you found and how to reproduce it. We will answer as soon as we can.
