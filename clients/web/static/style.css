@@ -462,10 +462,26 @@ button:disabled {
   margin-top: 0.6rem;
 }
 
-.message time {
-  justify-self: end;
+.meta {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
   font-size: 0.7rem;
+}
+
+.meta time,
+.receipt {
   opacity: 0.55;
+}
+
+.receipt.delivered {
+  color: var(--cable);
+  opacity: 1;
+}
+
+.receipt.failed {
+  color: #ff8f7e;
+  opacity: 1;
 }
 
 .message.system,
@@ -490,9 +506,16 @@ button:disabled {
   color: var(--spark);
 }
 
-.message.system time,
-.message.warning time {
+.message.system .meta,
+.message.warning .meta {
   display: none;
+}
+
+.typing {
+  min-height: 1.5em;
+  padding: 0 2rem;
+  font-size: 0.85rem;
+  color: var(--slate);
 }
 
 .composer {
@@ -540,6 +563,7 @@ button:disabled {
 
   .link,
   .messages,
+  .typing,
   .composer {
     padding-inline: 1rem;
   }

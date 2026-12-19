@@ -96,6 +96,24 @@ Each direction has its own key.
 - The receiver drops any message whose counter is not higher than the last good one.
   This stops replays. A gap is allowed, because the relay may drop a message when busy.
 
+### Inside DATA
+
+The first byte of the decrypted data says what it is.
+
+| Kind     | Code   | Body                                      |
+| -------- | ------ | ----------------------------------------- |
+| MESSAGE  | `0x01` | the message, up to 65 510 bytes           |
+| TYPING   | `0x02` | nothing                                   |
+| RECEIVED | `0x03` | the counter of the DATA that carried a MESSAGE (8, big-endian) |
+
+- Send RECEIVED as soon as you open a MESSAGE. It tells the sender the message arrived.
+- Never answer TYPING or RECEIVED.
+- Send TYPING at most every 3 seconds while the user types. Show it for about
+  5 seconds, or until a MESSAGE arrives.
+- Drop anything else.
+
+The relay cannot tell these apart, because they are sealed like any message.
+
 ## Rules for clients
 
 1. Check every signature. Drop the handshake if one fails.
@@ -114,3 +132,4 @@ Each direction has its own key.
 
 - That two names are talking, and when.
 - The size of each message. Pad your data if this matters.
+  TYPING and RECEIVED are small, so their size can give them away.

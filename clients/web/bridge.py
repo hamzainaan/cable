@@ -1,7 +1,17 @@
 import asyncio
 import ssl
 
-from cable import CableError, Client, Event, Message, Rejected, Secured, Unreachable
+from cable import (
+    CableError,
+    Client,
+    Delivered,
+    Event,
+    Message,
+    Rejected,
+    Secured,
+    Typing,
+    Unreachable,
+)
 
 QUEUE_LIMIT = 1000
 
@@ -57,8 +67,11 @@ class Bridge:
     async def open(self, peer: str) -> None:
         await self._connected().open(peer)
 
-    async def send(self, peer: str, text: str) -> None:
-        await self._connected().send(peer, text.encode())
+    async def send(self, peer: str, text: str) -> dict:
+        return {"id": await self._connected().send(peer, text.encode())}
+
+    async def typing(self, peer: str) -> None:
+        await self._connected().typing(peer)
 
     async def burn(self) -> None:
         self._connected().burn()
@@ -95,6 +108,10 @@ class Bridge:
                 }
             case Message(peer, data):
                 return {"type": "message", "peer": peer, "text": data.decode(errors="replace")}
+            case Typing(peer):
+                return {"type": "typing", "peer": peer}
+            case Delivered(peer, message_id):
+                return {"type": "delivered", "peer": peer, "id": message_id}
             case Unreachable(peer, reason):
                 return {"type": "unreachable", "peer": peer, "reason": reason}
             case Rejected(peer, reason):

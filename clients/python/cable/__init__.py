@@ -1,4 +1,4 @@
-from .client import Client, Event, Message, Rejected, Secured, Unreachable
+from .client import Client, Delivered, Event, Message, Rejected, Secured, Typing, Unreachable
 from .errors import CableError, ProtocolError, RelayError, TunnelError
 from .relay import PORT, secure_context
 from .tunnel import Identity, fingerprint
@@ -7,6 +7,7 @@ __all__ = [
     "PORT",
     "CableError",
     "Client",
+    "Delivered",
     "Event",
     "Identity",
     "Message",
@@ -15,6 +16,7 @@ __all__ = [
     "RelayError",
     "Secured",
     "TunnelError",
+    "Typing",
     "Unreachable",
     "fingerprint",
     "secure_context",
