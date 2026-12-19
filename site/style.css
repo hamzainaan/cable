@@ -1,0 +1,421 @@
+:root {
+  --paper: #ffffff;
+  --mist: #f3f5f4;
+  --line: #e2e7e5;
+  --ink: #141a23;
+  --slate: #5f6b76;
+  --cable: #04a66a;
+  --cable-deep: #027a4f;
+  --sans: "Manrope", "Avenir Next", "Segoe UI Variable Text", "Segoe UI", "Cantarell", system-ui,
+    sans-serif;
+  --mono: "Source Code Pro", "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --width: 880px;
+  color-scheme: light;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--cable-deep);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--cable);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.top,
+main,
+.bottom {
+  width: min(100% - 3rem, var(--width));
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.5rem;
+}
+
+.brand img {
+  display: block;
+  width: 96px;
+  height: auto;
+}
+
+.quiet-link {
+  color: var(--slate);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.intro {
+  padding-block: 4.5rem 2.5rem;
+}
+
+h1 {
+  font-size: clamp(2.6rem, 7vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  font-size: 1.2rem;
+  color: var(--slate);
+}
+
+.board {
+  position: relative;
+  padding-bottom: 4.5rem;
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 18px;
+  flex-wrap: wrap;
+  background: var(--ink);
+}
+
+.board::before {
+  content: "";
+  position: absolute;
+  top: calc(2.2rem - 4px);
+  right: 100%;
+  width: 50vw;
+  height: 8px;
+  border-radius: 4px 0 0 4px;
+  background: var(--cable);
+}
+
+.socket {
+  position: relative;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: #2a3340;
+}
+
+.socket::before,
+.socket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-top: -0.21rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.socket::before {
+  left: 28%;
+}
+
+.socket::after {
+  right: 28%;
+}
+
+.socket.on {
+  background: var(--cable);
+  box-shadow: inset 0 0 0 0.55rem var(--cable), inset 0 0 0 2.6rem #0b8a58;
+}
+
+.socket.on::before,
+.socket.on::after {
+  display: none;
+}
+
+.count-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.count {
+  font-weight: 700;
+}
+
+.relays {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relay {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr auto;
+  align-items: center;
+  column-gap: 1.1rem;
+  row-gap: 0.2rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.relay:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.relay .socket {
+  grid-row: span 2;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.host {
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copy {
+  padding: 0.2rem 0.65rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--ink);
+}
+
+.port {
+  justify-self: end;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--slate);
+}
+
+.details {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  font-size: 0.9rem;
+  color: var(--slate);
+}
+
+.relay-note {
+  grid-column: 2 / -1;
+  max-width: 60ch;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  padding: 1.75rem;
+  border: 2px dashed var(--line);
+  border-radius: 18px;
+}
+
+.empty p {
+  max-width: 36ch;
+  font-size: 1.1rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.8rem 1.25rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #263040;
+  color: var(--paper);
+}
+
+.advice {
+  max-width: 44rem;
+  margin-top: 1.5rem;
+  font-size: 0.95rem;
+  color: var(--slate);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  padding-block: 3.5rem 4.5rem;
+  border-top: 1px solid var(--line);
+}
+
+h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.steps {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding: 0 0 1.25rem 2.6rem;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--mist);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.steps strong {
+  display: block;
+}
+
+.rules {
+  margin: 1.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.rules li {
+  margin-bottom: 0.5rem;
+}
+
+.rules li::marker {
+  color: var(--cable);
+}
+
+.note {
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+  color: var(--slate);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 2rem 3rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--slate);
+}
+
+.bottom p:first-child {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .intro {
+    padding-block: 2.5rem 2rem;
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .relay {
+    grid-template-columns: 2.6rem 1fr;
+  }
+
+  .port {
+    justify-self: start;
+    grid-column: 2;
+  }
+
+  .relay .socket {
+    grid-row: span 3;
+  }
+
+  .strip {
+    gap: 0.6rem;
+    padding: 0.8rem;
+  }
+
+  .strip .socket {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .board::before {
+    top: calc(1.9rem - 4px);
+  }
+
+  .host {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

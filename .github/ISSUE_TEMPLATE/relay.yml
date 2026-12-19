@@ -1,0 +1,51 @@
+name: List a relay
+description: Ask to add your relay to the public list.
+title: "relay: "
+labels: ["relay request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for running a relay. We connect two clients through it and check
+        the points below. If all is well, we add it to the list in a public pull request.
+  - type: input
+    id: host
+    attributes:
+      label: Domain
+      description: The domain clients connect to.
+      placeholder: relay.example.com
+    validations:
+      required: true
+  - type: input
+    id: port
+    attributes:
+      label: Port
+      value: "14770"
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      description: City and country of the server.
+      placeholder: Frankfurt, Germany
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Note
+      description: Anything people should know, in one or two short sentences.
+  - type: checkboxes
+    id: promises
+    attributes:
+      label: Promises
+      options:
+        - label: The relay runs an up-to-date cable relay, set up with the install script.
+          required: true
+        - label: It has a valid TLS certificate for its domain.
+          required: true
+        - label: It keeps no logs of names, addresses or messages.
+          required: true
+        - label: I will open an issue before I shut it down.
+          required: true

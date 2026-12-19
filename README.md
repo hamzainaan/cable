@@ -54,6 +54,9 @@ sudo ./install.sh
 The script asks a few questions, then builds the relay, gets a TLS certificate,
 opens the firewall and starts the service. Details: [docs/server.md](docs/server.md).
 
+No server? Pick one from the [public relay list](https://hamzainaan.github.io/cable/),
+or list your own there. See [docs/relay-list.md](docs/relay-list.md).
+
 ### 2. Connect two clients
 
 The Python reference client includes a small chat program.
@@ -95,6 +98,8 @@ It needs only a TLS 1.3 socket and a few common crypto primitives.
 | `install.sh`     | one script that sets up a relay           |
 | `clients/python` | reference client library and a chat demo  |
 | `clients/web`    | browser chat that runs on your computer   |
+| `site/`          | the public relay list page                |
+| `scripts/`       | a checker for the relay list              |
 | `docs/`          | relay API, tunnel design and server guide |
 
 ## Principles
