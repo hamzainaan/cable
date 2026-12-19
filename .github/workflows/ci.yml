@@ -37,3 +37,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck install.sh
+
+  relay-list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_relays.py

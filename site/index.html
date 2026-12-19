@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>Public cable relays</title>
+    <meta name="description" content="Relays that people run for everyone to use with cable." />
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <a href="https://github.com/hamzainaan/cable" class="brand">
+        <img src="logo.png" alt="cable" width="96" height="60" />
+      </a>
+      <a href="https://github.com/hamzainaan/cable" class="quiet-link">Source code</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>Public relays</h1>
+        <p class="lede">
+          Relays that people run for everyone to use. A relay only passes sealed messages,
+          so it cannot read what you say.
+        </p>
+      </section>
+
+      <section class="board" aria-labelledby="count">
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <div class="count-row">
+          <p id="count" class="count">Loading the list</p>
+          <a id="ask" class="quiet-link" href="https://github.com/hamzainaan/cable/issues/new?template=relay.yml" hidden>
+            Ask to list your relay
+          </a>
+        </div>
+
+        <ol id="relays" class="relays"></ol>
+
+        <div id="empty" class="empty" hidden>
+          <p>
+            No public relays yet. If you run one, ask to plug it in here.
+          </p>
+          <a class="button" href="https://github.com/hamzainaan/cable/issues/new?template=relay.yml">
+            Ask to list your relay
+          </a>
+        </div>
+
+        <p class="advice">
+          A relay sees which names talk and when. Pick one you trust, or run your own.
+          Always compare fingerprints with the person you talk to.
+        </p>
+      </section>
+
+      <section class="split">
+        <div>
+          <h2>Run your own relay</h2>
+          <ol class="steps">
+            <li>
+              <strong>Get a Linux server and a domain.</strong>
+              Any small server with systemd works.
+            </li>
+            <li>
+              <strong>Run the install script.</strong>
+              <code>sudo ./install.sh</code> asks a few questions and sets up TLS for you.
+              <a href="https://github.com/hamzainaan/cable/blob/main/docs/server.md">Read the guide</a>
+            </li>
+            <li>
+              <strong>Ask to be listed.</strong>
+              Fill in the
+              <a href="https://github.com/hamzainaan/cable/issues/new?template=relay.yml">request form</a>
+              on GitHub.
+            </li>
+          </ol>
+        </div>
+
+        <div>
+          <h2>What a listed relay promises</h2>
+          <ul class="rules">
+            <li>It runs an up-to-date cable relay, set up with the install script.</li>
+            <li>It has a valid TLS certificate for its domain.</li>
+            <li>It keeps no logs of names, addresses or messages.</li>
+            <li>Its operator opens an issue before shutting it down.</li>
+          </ul>
+          <p class="note">
+            We connect two clients through each relay before we list it. Every listing is a
+            public pull request, so you can see who added what and when.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <p>Simply, two clients and one connection. A simple cable.</p>
+      <p>
+        Open source under the MIT license.
+        <a href="https://github.com/hamzainaan/cable/blob/main/site/servers.json">See the list as JSON</a>
+      </p>
+    </footer>
+  </body>
+</html>
