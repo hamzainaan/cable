@@ -1,6 +1,8 @@
-# cable
+<p align="center">
+  <img src="docs/logo.png" alt="cable" width="320">
+</p>
 
-**Simply, two clients and one connection. A simple cable.**
+<p align="center"><strong>Simply, two clients and one connection. A simple cable.</strong></p>
 
 cable lets two people talk through a server that cannot read what they say.
 
