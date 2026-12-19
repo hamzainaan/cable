@@ -1,5 +1,6 @@
 line-length = 100
 target-version = "py311"
+src = ["clients/python", "clients/web"]
 
 [lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
