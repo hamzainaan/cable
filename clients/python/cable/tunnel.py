@@ -36,6 +36,10 @@ def fingerprint(identity: bytes) -> str:
     return "-".join(digest[i : i + 4] for i in range(0, 20, 4))
 
 
+def counter(data: bytes) -> int:
+    return struct.unpack("!Q", data[1:HEADER_SIZE])[0]
+
+
 def offer_share(offer: bytes) -> bytes:
     start = 1 + IDENTITY_SIZE
     return offer[start : start + SHARE_SIZE]
@@ -68,14 +72,14 @@ class Session:
         if len(payload) < HEADER_SIZE + TAG_SIZE or payload[0] != DATA:
             raise TunnelError("malformed data")
         header = payload[:HEADER_SIZE]
-        (counter,) = struct.unpack("!Q", header[1:])
-        if counter < self._expected:
+        number = counter(payload)
+        if number < self._expected:
             raise TunnelError("replayed data")
         try:
             data = self._opener.decrypt(_nonce(header), payload[HEADER_SIZE:], header)
         except InvalidTag as error:
             raise TunnelError("data failed authentication") from error
-        self._expected = counter + 1
+        self._expected = number + 1
         return data
 
 

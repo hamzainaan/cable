@@ -8,7 +8,16 @@ import time
 import unittest
 from pathlib import Path
 
-from cable import Client, Message, RelayError, Secured, Unreachable, secure_context
+from cable import (
+    Client,
+    Delivered,
+    Message,
+    RelayError,
+    Secured,
+    Typing,
+    Unreachable,
+    secure_context,
+)
 from cable.frames import Code, encode, hello
 from cable.relay import Relay
 
@@ -73,8 +82,11 @@ class RelayTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.next_event(bob, events), Secured("alice", alice.fingerprint))
         self.assertEqual(await self.next_event(alice, events), Secured("bob", bob.fingerprint))
 
-        await alice.send("bob", b"hello bob")
+        sent = await alice.send("bob", b"hello bob")
         self.assertEqual(await self.next_event(bob, events), Message("alice", b"hello bob"))
+        self.assertEqual(await self.next_event(alice, events), Delivered("bob", sent))
+        await bob.typing("alice")
+        self.assertEqual(await self.next_event(alice, events), Typing("bob"))
         await bob.send("alice", b"hello alice")
         self.assertEqual(await self.next_event(alice, events), Message("bob", b"hello alice"))
 
@@ -85,8 +97,9 @@ class RelayTest(unittest.IsolatedAsyncioTestCase):
         secured = await asyncio.gather(self.next_event(alice, events), self.next_event(bob, events))
         expected = [Secured("dave", bob.fingerprint), Secured("carol", alice.fingerprint)]
         self.assertEqual(secured, expected)
-        await alice.send("dave", b"crossed")
+        sent = await alice.send("dave", b"crossed")
         self.assertEqual(await self.next_event(bob, events), Message("carol", b"crossed"))
+        self.assertEqual(await self.next_event(alice, events), Delivered("dave", sent))
         await bob.send("carol", b"fine")
         self.assertEqual(await self.next_event(alice, events), Message("dave", b"fine"))
 

@@ -99,6 +99,7 @@ class LocalServer:
             "/api/connect": lambda data: bridge.connect(data["host"], data["port"], data["name"]),
             "/api/open": lambda data: bridge.open(data["peer"]),
             "/api/send": lambda data: bridge.send(data["peer"], data["text"]),
+            "/api/typing": lambda data: bridge.typing(data["peer"]),
             "/api/burn": lambda data: bridge.burn(),
             "/api/disconnect": lambda data: bridge.disconnect(),
         }
@@ -137,10 +138,10 @@ class LocalServer:
     async def _act(self, request: Request, writer: asyncio.StreamWriter) -> None:
         try:
             data = json.loads(request.body or b"{}")
-            await self.actions[request.path](data)
+            result = await self.actions[request.path](data)
         except (CableError, OSError, ValueError, KeyError, TypeError) as error:
             raise HttpError(HTTPStatus.BAD_REQUEST, str(error) or type(error).__name__) from error
-        await respond_json(writer, HTTPStatus.OK, {"ok": True})
+        await respond_json(writer, HTTPStatus.OK, {"ok": True, **(result or {})})
 
     async def _stream(self, writer: asyncio.StreamWriter) -> None:
         writer.write(head(HTTPStatus.OK, {"Content-Type": "text/event-stream"}))

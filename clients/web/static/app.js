@@ -1,6 +1,9 @@
 "use strict";
 
 const token = location.hash.slice(1);
+const TYPING_SHOWN = 5000;
+const TYPING_EVERY = 3000;
+const RECEIPTS = { sending: "Sending", sent: "Sent", delivered: "Delivered", failed: "Not sent" };
 const $ = (id) => document.getElementById(id);
 
 const state = {
@@ -10,6 +13,7 @@ const state = {
   active: null,
   peers: new Map(),
   history: new Map(),
+  lastTyping: 0,
 };
 
 async function call(action, data = {}) {
@@ -39,7 +43,9 @@ function element(tag, className, text) {
 }
 
 function peer(name) {
-  if (!state.peers.has(name)) state.peers.set(name, { fingerprint: null, online: true, unread: 0 });
+  if (!state.peers.has(name)) {
+    state.peers.set(name, { fingerprint: null, online: true, unread: 0, typingUntil: 0, early: new Set() });
+  }
   if (!state.history.has(name)) state.history.set(name, []);
   return state.peers.get(name);
 }
@@ -52,8 +58,23 @@ function status(info) {
 
 function record(name, entry) {
   peer(name);
-  state.history.get(name).push({ time: new Date(), ...entry });
+  const stored = { time: new Date(), ...entry };
+  state.history.get(name).push(stored);
   if (name !== state.active && entry.kind === "in") state.peers.get(name).unread += 1;
+  return stored;
+}
+
+function deliver(name, id) {
+  const entry = state.history.get(name).find((item) => item.kind === "out" && item.id === id);
+  if (entry) entry.state = "delivered";
+  else peer(name).early.add(id);
+}
+
+function forgetReceipts(name) {
+  peer(name).early.clear();
+  for (const entry of state.history.get(name)) {
+    if (entry.kind === "out") entry.id = null;
+  }
 }
 
 function select(name) {
@@ -116,11 +137,18 @@ function renderMessages(name) {
   list.replaceChildren();
   for (const entry of (name && state.history.get(name)) || []) {
     const item = element("li", `message ${entry.kind}`);
-    item.append(element("span", "text", entry.text));
-    item.append(element("time", "", entry.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
+    const meta = element("span", "meta");
+    if (entry.kind === "out") meta.append(element("span", `receipt ${entry.state}`, RECEIPTS[entry.state]));
+    meta.append(element("time", "", entry.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
+    item.append(element("span", "text", entry.text), meta);
     list.append(item);
   }
   list.scrollTop = list.scrollHeight;
+}
+
+function renderTyping(name, info) {
+  const typing = info && info.typingUntil > Date.now();
+  $("typing").textContent = typing ? `${name} is typing…` : "";
 }
 
 function render() {
@@ -134,6 +162,7 @@ function render() {
   renderPeers();
   renderLink(name, name ? state.peers.get(name) : null);
   renderMessages(name);
+  renderTyping(name, name ? state.peers.get(name) : null);
 }
 
 function applyState(event) {
@@ -156,13 +185,23 @@ const handlers = {
     const info = peer(event.peer);
     info.fingerprint = event.fingerprint;
     info.online = true;
+    forgetReceipts(event.peer);
     if (event.changed) record(event.peer, { kind: "warning", text: `${event.peer} has a new fingerprint. Check it again.` });
     record(event.peer, { kind: "system good", text: `Tunnel to ${event.peer} is ready.` });
     if (!state.active) state.active = event.peer;
   },
   message(event) {
-    peer(event.peer).online = true;
+    const info = peer(event.peer);
+    info.online = true;
+    info.typingUntil = 0;
     record(event.peer, { kind: "in", text: event.text });
+  },
+  typing(event) {
+    peer(event.peer).typingUntil = Date.now() + TYPING_SHOWN;
+    setTimeout(render, TYPING_SHOWN + 50);
+  },
+  delivered(event) {
+    deliver(event.peer, event.id);
   },
   unreachable(event) {
     const info = peer(event.peer);
@@ -232,18 +271,29 @@ $("send-form").addEventListener(
     const text = form.text.value;
     const target = state.active;
     if (!text.trim() || !target) return;
-    record(target, { kind: "out", text });
+    const entry = record(target, { kind: "out", text, state: "sending", id: null });
     form.reset();
+    state.lastTyping = 0;
     render();
     form.text.focus();
     try {
-      await call("send", { peer: target, text });
+      const { id } = await call("send", { peer: target, text });
+      entry.id = id;
+      entry.state = peer(target).early.delete(id) ? "delivered" : "sent";
     } catch (error) {
+      entry.state = "failed";
       record(target, { kind: "warning", text: `Not sent: ${error.message}` });
-      render();
     }
+    render();
   }),
 );
+
+$("send-form").text.addEventListener("input", (event) => {
+  const target = state.active;
+  if (!target || !event.target.value.trim() || Date.now() - state.lastTyping < TYPING_EVERY) return;
+  state.lastTyping = Date.now();
+  call("typing", { peer: target }).catch(() => {});
+});
 
 $("burn").addEventListener(
   "click",

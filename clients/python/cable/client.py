@@ -1,15 +1,19 @@
 import asyncio
 import contextlib
 import ssl
+import struct
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from .errors import TunnelError
 from .frames import Code
 from .relay import PORT, Delivery, Failure, Relay
-from .tunnel import ACCEPT, DATA, OFFER, Identity, Offer, Session, answer, offer_share
+from .tunnel import ACCEPT, DATA, OFFER, Identity, Offer, Session, answer, counter, offer_share
 
 KEEPALIVE = 30
+MESSAGE = 0x01
+TYPING = 0x02
+RECEIVED = 0x03
 
 
 @dataclass(frozen=True)
@@ -25,6 +29,17 @@ class Message:
 
 
 @dataclass(frozen=True)
+class Typing:
+    peer: str
+
+
+@dataclass(frozen=True)
+class Delivered:
+    peer: str
+    id: int
+
+
+@dataclass(frozen=True)
 class Unreachable:
     peer: str
     reason: str
@@ -36,7 +51,7 @@ class Rejected:
     reason: str
 
 
-Event = Secured | Message | Unreachable | Rejected
+Event = Secured | Message | Typing | Delivered | Unreachable | Rejected
 
 
 class Client:
@@ -74,11 +89,11 @@ class Client:
         self._offers[peer] = offer
         await self._relay.send(peer, offer.payload)
 
-    async def send(self, peer: str, data: bytes) -> None:
-        session = self._sessions.get(peer)
-        if session is None:
-            raise TunnelError(f"no tunnel to {peer}")
-        await self._relay.send(peer, session.seal(data))
+    async def send(self, peer: str, data: bytes) -> int:
+        return await self._seal(peer, bytes([MESSAGE]) + data)
+
+    async def typing(self, peer: str) -> None:
+        await self._seal(peer, bytes([TYPING]))
 
     def burn(self, peer: str | None = None) -> None:
         if peer is None:
@@ -124,7 +139,7 @@ class Client:
             if kind == ACCEPT:
                 return self._on_accept(peer, payload)
             if kind == DATA:
-                return self._on_data(peer, payload)
+                return await self._on_data(peer, payload)
         except TunnelError as error:
             return Rejected(peer, str(error))
         return Rejected(peer, "unknown payload")
@@ -147,11 +162,28 @@ class Client:
         self._sessions[peer] = session
         return Secured(peer, session.peer_fingerprint)
 
-    def _on_data(self, peer: str, payload: bytes) -> Event:
+    async def _on_data(self, peer: str, payload: bytes) -> Event:
         session = self._sessions.get(peer)
         if session is None:
             raise TunnelError("no tunnel")
-        return Message(peer, session.open(payload))
+        content = session.open(payload)
+        kind, body = content[:1], content[1:]
+        if kind == bytes([MESSAGE]):
+            await self._seal(peer, bytes([RECEIVED]) + struct.pack("!Q", counter(payload)))
+            return Message(peer, body)
+        if kind == bytes([TYPING]) and not body:
+            return Typing(peer)
+        if kind == bytes([RECEIVED]) and len(body) == 8:
+            return Delivered(peer, struct.unpack("!Q", body)[0])
+        raise TunnelError("unknown content")
+
+    async def _seal(self, peer: str, content: bytes) -> int:
+        session = self._sessions.get(peer)
+        if session is None:
+            raise TunnelError(f"no tunnel to {peer}")
+        data = session.seal(content)
+        await self._relay.send(peer, data)
+        return counter(data)
 
     async def _ping(self) -> None:
         with contextlib.suppress(OSError, ssl.SSLError):

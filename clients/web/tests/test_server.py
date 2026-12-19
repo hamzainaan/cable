@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from bridge import Bridge
-from cable import Client, Message, Secured, secure_context
+from cable import Client, Message, Secured, Typing, secure_context
 from server import LocalServer
 
 TOKEN = "secret-token"
@@ -166,8 +166,13 @@ class FlowTest(WebTest):
             ("secured", "bob", bob.fingerprint),
         )
 
-        await self.post("send", {"peer": "bob", "text": "merhaba 👋"})
+        _, sent = await self.post("send", {"peer": "bob", "text": "merhaba 👋"})
         self.assertEqual(await anext(bob_events), Message("web", "merhaba 👋".encode()))
+        self.assertEqual(await next_event(), {"type": "delivered", "peer": "bob", "id": sent["id"]})
+        await self.post("typing", {"peer": "bob"})
+        self.assertEqual(await anext(bob_events), Typing("web"))
+        await bob.typing("web")
+        self.assertEqual(await next_event(), {"type": "typing", "peer": "bob"})
         await bob.send("web", b"<b>hi</b>")
         self.assertEqual(
             await next_event(), {"type": "message", "peer": "bob", "text": "<b>hi</b>"}

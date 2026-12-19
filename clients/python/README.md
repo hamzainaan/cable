@@ -49,12 +49,17 @@ async def main():
 asyncio.run(main())
 ```
 
+`send` returns the message id. Call `typing(peer)` while the user types.
+The client sends delivery receipts for you.
+
 ### Events
 
 | Event                       | Meaning                                    |
 | --------------------------- | ------------------------------------------ |
 | `Secured(peer, fingerprint)` | a tunnel is ready                          |
 | `Message(peer, data)`        | data arrived through a tunnel              |
+| `Typing(peer)`               | the peer is typing                         |
+| `Delivered(peer, id)`        | the peer got the message with this id      |
 | `Unreachable(peer, reason)`  | the peer is offline or busy                |
 | `Rejected(peer, reason)`     | data was dropped because it failed a check |
 
