@@ -11,7 +11,7 @@ Thank you for helping. Please keep cable simple.
 ## Style
 
 - C: run `make format` in `server/`. The rules are in `.clang-format`.
-- Python: run `ruff format` and `ruff check` in `clients/python/`.
+- Python: run `ruff format clients` and `ruff check clients`.
 - Write no code comments. Clear names and small functions explain the code.
 - Each file and function does one job.
 
@@ -22,6 +22,7 @@ make -C server test
 make -C server
 pip install ./clients/python
 python3 -m unittest discover -s clients/python/tests
+PYTHONPATH=clients/web python3 -m unittest discover -s clients/web/tests
 ```
 
 The Python tests also start a real relay from `server/cable-relay`.

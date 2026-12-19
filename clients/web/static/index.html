@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>cable</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main id="connect-view" class="connect" hidden>
+      <h1>cable</h1>
+      <p class="tagline">Simply, two clients and one connection. A simple cable.</p>
+      <form id="connect-form" class="card">
+        <label>Relay <input name="host" required autocomplete="off" spellcheck="false" /></label>
+        <label>Port <input name="port" type="number" min="1" max="65535" required /></label>
+        <label>
+          Your name
+          <input
+            name="name"
+            required
+            pattern="[a-z0-9._\-]{1,32}"
+            title="1 to 32 characters: a-z, 0-9, dot, dash, underscore"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </label>
+        <button type="submit">Connect</button>
+      </form>
+    </main>
+
+    <div id="chat-view" class="chat" hidden>
+      <aside class="sidebar">
+        <header class="me">
+          <span class="label">You</span>
+          <strong id="my-name"></strong>
+          <code id="my-fingerprint"></code>
+        </header>
+        <form id="open-form" class="open">
+          <input name="peer" placeholder="Open a tunnel to…" required autocomplete="off" spellcheck="false" />
+          <button type="submit">Open</button>
+        </form>
+        <ul id="peer-list" class="peers"></ul>
+        <footer class="actions">
+          <button id="burn" type="button" class="danger">Burn keys</button>
+          <button id="disconnect" type="button">Disconnect</button>
+        </footer>
+      </aside>
+
+      <section class="conversation">
+        <header id="peer-header" class="peer-header">
+          <strong id="peer-name">No tunnel yet</strong>
+          <span id="peer-hint" class="hint">Open a tunnel, then compare fingerprints with the other person.</span>
+        </header>
+        <ol id="messages" class="messages"></ol>
+        <form id="send-form" class="composer">
+          <input name="text" placeholder="Write a message" autocomplete="off" disabled />
+          <button type="submit" disabled>Send</button>
+        </form>
+      </section>
+    </div>
+
+    <p id="toast" class="toast" role="status" hidden></p>
+  </body>
+</html>

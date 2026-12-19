@@ -69,6 +69,12 @@ python3 clients/python/examples/chat.py relay.example.com bob
 
 Then type `/open bob` in Alice's chat. Compare the fingerprints. Start talking.
 
+Prefer a browser? Run the web client and chat in a page:
+
+```bash
+python3 clients/web/server.py relay.example.com
+```
+
 ## Build your own client
 
 A client can be written for any platform: a phone app, a desktop app, a bot.
@@ -77,6 +83,7 @@ It needs only a TLS 1.3 socket and a few common crypto primitives.
 - [docs/relay-api.md](docs/relay-api.md) explains how to talk to the relay.
 - [docs/tunnel.md](docs/tunnel.md) explains how to build the encrypted tunnel.
 - [clients/python](clients/python) is a small, complete example.
+- [clients/web](clients/web) shows how to put a browser page on top of it.
 
 ## Repository
 
@@ -85,6 +92,7 @@ It needs only a TLS 1.3 socket and a few common crypto primitives.
 | `server/`        | the relay, written in C with OpenSSL      |
 | `install.sh`     | one script that sets up a relay           |
 | `clients/python` | reference client library and a chat demo  |
+| `clients/web`    | browser chat that runs on your computer   |
 | `docs/`          | relay API, tunnel design and server guide |
 
 ## Principles
