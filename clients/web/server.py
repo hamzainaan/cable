@@ -18,6 +18,9 @@ FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/logo.png": ("logo.png", "image/png"),
+    "/mark.png": ("mark.png", "image/png"),
+    "/favicon.png": ("favicon.png", "image/png"),
 }
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",

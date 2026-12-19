@@ -4,18 +4,27 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>cable</title>
+    <link rel="icon" href="/favicon.png" />
     <link rel="stylesheet" href="/style.css" />
     <script src="/app.js" defer></script>
   </head>
   <body>
     <main id="connect-view" class="connect" hidden>
-      <h1>cable</h1>
+      <img class="connect-logo" src="/logo.png" alt="cable" width="320" height="200" />
       <p class="tagline">Simply, two clients and one connection. A simple cable.</p>
-      <form id="connect-form" class="card">
-        <label>Relay <input name="host" required autocomplete="off" spellcheck="false" /></label>
-        <label>Port <input name="port" type="number" min="1" max="65535" required /></label>
-        <label>
-          Your name
+      <form id="connect-form" class="connect-form">
+        <div class="relay-fields">
+          <label class="field">
+            <span>Relay</span>
+            <input name="host" required autocomplete="off" spellcheck="false" />
+          </label>
+          <label class="field port">
+            <span>Port</span>
+            <input name="port" type="number" min="1" max="65535" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Your name</span>
           <input
             name="name"
             required
@@ -23,39 +32,74 @@
             title="1 to 32 characters: a-z, 0-9, dot, dash, underscore"
             autocomplete="off"
             spellcheck="false"
+            autofocus
           />
         </label>
-        <button type="submit">Connect</button>
+        <button type="submit" class="primary">Connect</button>
       </form>
+      <p class="footnote">Your keys stay on this computer. The relay only passes sealed messages.</p>
     </main>
 
     <div id="chat-view" class="chat" hidden>
       <aside class="sidebar">
-        <header class="me">
-          <span class="label">You</span>
-          <strong id="my-name"></strong>
-          <code id="my-fingerprint"></code>
-        </header>
-        <form id="open-form" class="open">
-          <input name="peer" placeholder="Open a tunnel to…" required autocomplete="off" spellcheck="false" />
-          <button type="submit">Open</button>
+        <div class="identity">
+          <img src="/mark.png" alt="cable" width="103" height="32" />
+          <p>Connected as <strong id="my-name"></strong></p>
+          <p id="my-relay" class="relay"></p>
+        </div>
+
+        <form id="open-form" class="open-form">
+          <input name="peer" placeholder="Name on the relay" required autocomplete="off" spellcheck="false" />
+          <button type="submit" class="primary">Open tunnel</button>
         </form>
-        <ul id="peer-list" class="peers"></ul>
-        <footer class="actions">
-          <button id="burn" type="button" class="danger">Burn keys</button>
-          <button id="disconnect" type="button">Disconnect</button>
-        </footer>
+
+        <ul id="peer-list" class="peers" aria-label="Tunnels"></ul>
+
+        <div class="sidebar-actions">
+          <button id="burn" type="button" class="burn">Burn keys</button>
+          <button id="disconnect" type="button" class="quiet">Disconnect</button>
+        </div>
       </aside>
 
       <section class="conversation">
-        <header id="peer-header" class="peer-header">
-          <strong id="peer-name">No tunnel yet</strong>
-          <span id="peer-hint" class="hint">Open a tunnel, then compare fingerprints with the other person.</span>
+        <header id="link" class="link" data-state="idle">
+          <div class="cord">
+            <svg class="plug" viewBox="0 0 56 32" aria-hidden="true">
+              <rect x="0" y="8" width="14" height="4" rx="2" />
+              <rect x="0" y="20" width="14" height="4" rx="2" />
+              <rect x="14" y="2" width="5" height="28" rx="1.5" />
+              <path d="M21 4h10a12 12 0 0 1 0 24H21z" />
+              <rect class="neck" x="43" y="12" width="13" height="8" rx="2" />
+            </svg>
+            <div class="wire" aria-hidden="true"><span></span></div>
+            <svg class="plug" viewBox="0 0 56 32" aria-hidden="true">
+              <rect class="neck" x="0" y="12" width="13" height="8" rx="2" />
+              <path d="M35 4H25a12 12 0 0 0 0 24h10z" />
+              <rect x="37" y="2" width="5" height="28" rx="1.5" />
+              <path d="M42 7h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H42z" />
+              <rect class="hole" x="46" y="11" width="7" height="3" rx="1.5" />
+              <rect class="hole" x="46" y="18" width="7" height="3" rx="1.5" />
+            </svg>
+          </div>
+          <div class="ends">
+            <div class="end-label">
+              <strong id="link-me"></strong>
+              <code id="link-my-fingerprint"></code>
+            </div>
+            <div class="end-label far">
+              <strong id="peer-name">No tunnel</strong>
+              <code id="peer-fingerprint"></code>
+            </div>
+          </div>
+          <p id="link-status" class="link-status" role="status"></p>
         </header>
-        <ol id="messages" class="messages"></ol>
+
+        <ol id="messages" class="messages" aria-live="polite"></ol>
+        <p id="empty" class="empty"></p>
+
         <form id="send-form" class="composer">
           <input name="text" placeholder="Write a message" autocomplete="off" disabled />
-          <button type="submit" disabled>Send</button>
+          <button type="submit" class="primary" disabled>Send</button>
         </form>
       </section>
     </div>

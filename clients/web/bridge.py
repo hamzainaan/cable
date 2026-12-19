@@ -11,6 +11,7 @@ class Bridge:
         self.defaults = {"host": host, "port": port}
         self._context = context
         self._client: Client | None = None
+        self._relay: str | None = None
         self._forwarder: asyncio.Task | None = None
         self._peers: dict[str, str] = {}
         self._listeners: set[asyncio.Queue] = set()
@@ -30,6 +31,7 @@ class Bridge:
             "type": "state",
             "defaults": self.defaults,
             "name": client.name if client else None,
+            "relay": self._relay if client else None,
             "fingerprint": client.fingerprint if client else None,
             "peers": dict(self._peers),
         }
@@ -38,6 +40,7 @@ class Bridge:
         await self.disconnect()
         client = await Client.connect(host, name, int(port), context=self._context)
         self._client = client
+        self._relay = f"{host}:{port}"
         self._forwarder = asyncio.create_task(self._forward(client))
         self._publish(self.snapshot())
 

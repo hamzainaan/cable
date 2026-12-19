@@ -5,6 +5,8 @@ const $ = (id) => document.getElementById(id);
 
 const state = {
   name: null,
+  fingerprint: null,
+  relay: null,
   active: null,
   peers: new Map(),
   history: new Map(),
@@ -42,6 +44,12 @@ function peer(name) {
   return state.peers.get(name);
 }
 
+function status(info) {
+  if (!info) return "idle";
+  if (!info.online) return "offline";
+  return info.fingerprint ? "secured" : "waiting";
+}
+
 function record(name, entry) {
   peer(name);
   state.history.get(name).push({ time: new Date(), ...entry });
@@ -54,6 +62,12 @@ function select(name) {
   render();
 }
 
+function reset() {
+  state.peers.clear();
+  state.history.clear();
+  state.active = null;
+}
+
 function renderPeers() {
   const list = $("peer-list");
   list.replaceChildren();
@@ -61,7 +75,7 @@ function renderPeers() {
     const item = element("li", name === state.active ? "peer active" : "peer");
     const button = element("button");
     button.type = "button";
-    button.append(element("span", info.online ? "dot online" : "dot", ""));
+    button.append(element("span", `strand ${status(info)}`));
     button.append(element("span", "peer-name", name));
     if (info.unread) button.append(element("span", "badge", String(info.unread)));
     button.addEventListener("click", () => select(name));
@@ -70,31 +84,43 @@ function renderPeers() {
   }
 }
 
-function renderConversation() {
-  const name = state.active;
-  const info = name ? state.peers.get(name) : null;
-  const secured = Boolean(info && info.fingerprint);
-  $("peer-name").textContent = name || "No tunnel yet";
-  $("peer-hint").textContent = secured
-    ? `Their fingerprint: ${info.fingerprint}. Compare it with them by voice or in person.`
-    : name
-      ? "Waiting for the tunnel…"
-      : "Open a tunnel, then compare fingerprints with the other person.";
+const statusText = {
+  idle: () => "Open a tunnel to someone on the relay.",
+  waiting: (name) => `Waiting for ${name} to answer.`,
+  secured: (name) => `Read both fingerprints aloud with ${name}. If they match, nobody is in between.`,
+  offline: (name) => `${name} is offline. Open the tunnel again when they are back.`,
+};
 
+const emptyText = {
+  idle: () => "Ask a friend for their name on the relay, then open a tunnel.",
+  waiting: () => "",
+  secured: (name) => `Messages are sealed on this computer and opened only by ${name}.`,
+  offline: () => "",
+};
+
+function renderLink(name, info) {
+  const current = status(info);
+  const link = $("link");
+  if (link.dataset.state !== current) link.dataset.state = current;
+  $("link-me").textContent = state.name || "";
+  $("link-my-fingerprint").textContent = state.fingerprint || "";
+  $("peer-name").textContent = name || "No tunnel";
+  $("peer-fingerprint").textContent = (info && info.fingerprint) || "";
+  $("link-status").textContent = statusText[current](name);
+  $("empty").textContent = emptyText[current](name);
+  for (const field of $("send-form").elements) field.disabled = current !== "secured";
+}
+
+function renderMessages(name) {
   const list = $("messages");
   list.replaceChildren();
   for (const entry of (name && state.history.get(name)) || []) {
     const item = element("li", `message ${entry.kind}`);
-    if (entry.kind === "in" || entry.kind === "out") {
-      item.append(element("span", "author", entry.kind === "in" ? name : "you"));
-    }
     item.append(element("span", "text", entry.text));
-    item.append(element("time", "time", entry.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
+    item.append(element("time", "", entry.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
     list.append(item);
   }
   list.scrollTop = list.scrollHeight;
-
-  for (const field of $("send-form").elements) field.disabled = !secured;
 }
 
 function render() {
@@ -102,8 +128,12 @@ function render() {
   $("connect-view").hidden = connected;
   $("chat-view").hidden = !connected;
   if (!connected) return;
+  $("my-name").textContent = state.name;
+  $("my-relay").textContent = state.relay || "";
+  const name = state.active;
   renderPeers();
-  renderConversation();
+  renderLink(name, name ? state.peers.get(name) : null);
+  renderMessages(name);
 }
 
 function applyState(event) {
@@ -111,16 +141,12 @@ function applyState(event) {
   if (!form.host.value) form.host.value = event.defaults.host || "";
   if (!form.port.value) form.port.value = event.defaults.port;
   state.name = event.name;
-  $("my-name").textContent = event.name || "";
-  $("my-fingerprint").textContent = event.fingerprint || "";
+  state.fingerprint = event.fingerprint;
+  state.relay = event.relay;
+  if (!event.name) return reset();
   for (const [name, fingerprint] of Object.entries(event.peers)) peer(name).fingerprint = fingerprint;
   for (const [name, info] of state.peers) {
     if (!(name in event.peers)) info.fingerprint = null;
-  }
-  if (!event.name) {
-    state.peers.clear();
-    state.history.clear();
-    state.active = null;
   }
 }
 
@@ -130,8 +156,8 @@ const handlers = {
     const info = peer(event.peer);
     info.fingerprint = event.fingerprint;
     info.online = true;
-    if (event.changed) record(event.peer, { kind: "warning", text: `Warning: ${event.peer} has a new fingerprint.` });
-    record(event.peer, { kind: "system", text: `Tunnel ready. Their fingerprint is ${event.fingerprint}.` });
+    if (event.changed) record(event.peer, { kind: "warning", text: `${event.peer} has a new fingerprint. Check it again.` });
+    record(event.peer, { kind: "system good", text: `Tunnel to ${event.peer} is ready.` });
     if (!state.active) state.active = event.peer;
   },
   message(event) {
@@ -177,7 +203,13 @@ function guard(action) {
 
 $("connect-form").addEventListener(
   "submit",
-  guard((form) => call("connect", { host: form.host.value.trim(), port: Number(form.port.value), name: form.elements.namedItem("name").value })),
+  guard((form) =>
+    call("connect", {
+      host: form.host.value.trim(),
+      port: Number(form.port.value),
+      name: form.elements.namedItem("name").value,
+    }),
+  ),
 );
 
 $("open-form").addEventListener(
@@ -185,7 +217,9 @@ $("open-form").addEventListener(
   guard(async (form) => {
     const name = form.peer.value.trim().toLowerCase();
     await call("open", { peer: name });
-    peer(name);
+    const info = peer(name);
+    info.online = true;
+    info.fingerprint = null;
     record(name, { kind: "system", text: `Offer sent to ${name}.` });
     form.reset();
     select(name);
@@ -215,9 +249,7 @@ $("burn").addEventListener(
   "click",
   guard(async () => {
     await call("burn");
-    state.history.clear();
-    state.peers.clear();
-    state.active = null;
+    reset();
     render();
     toast("All tunnel keys are gone.");
   }),
