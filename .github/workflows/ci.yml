@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev clang-format
+      - run: clang-format --dry-run --Werror server/src/*.[ch] server/tests/*.c
+      - run: make -C server test CFLAGS="-O1 -g -Werror -fsanitize=address,undefined"
+      - run: make -C server clean all CFLAGS="-O2 -g -Werror"
+
+  client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev
+      - run: make -C server CFLAGS="-O1 -g -fsanitize=address,undefined"
+      - run: pip install ./clients/python ruff
+      - run: ruff format --check clients/python
+      - run: ruff check clients/python
+      - run: python -m unittest discover -s clients/python/tests -v
+
+  install-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck install.sh
